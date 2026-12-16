@@ -45,7 +45,7 @@ Medico  `dr.marco.gallo`  Marco Gallo
 Paziente  `mario.esposito`  Mario Esposito
 Paziente  `francesca.russo`  Francesca Russo
 Paziente  `giuseppe.romano`  Giuseppe Romano
-Paziente  `chiara.colombo`  Chiara Colomb
+Paziente  `chiara.colombo`  Chiara Colombo
 Paziente  `antonio.ricci`  Antonio Ricci
 Paziente  `martina.bruno`  Martina Bruno
 Paziente  `alessandro.deluca`  Alessandro De Luca
