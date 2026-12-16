@@ -1,0 +1,16 @@
+.riquadro-accesso {
+  max-width: 420px;
+  margin: 32px auto;
+  padding: 32px;
+}
+
+
+.riquadro-accesso .avviso,
+.riquadro-accesso form,
+.riquadro-accesso > .testo-secondario {
+  margin-top: 16px;
+}
+
+.riquadro-accesso .pulsante-principale {
+  width: 100%;
+}

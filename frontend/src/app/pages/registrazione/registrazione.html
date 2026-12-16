@@ -1,0 +1,65 @@
+<div class="riquadro riquadro-registrazione">
+  <h1>Registrazione paziente</h1>
+  <p class="sottotitolo">Crea il tuo account per prenotare visite e consultare i referti</p>
+
+  <div *ngIf="errore()" class="avviso avviso-errore">{{ errore() }}</div>
+
+  <form [formGroup]="form" (ngSubmit)="invia()" novalidate>
+    <div class="riga-modulo">
+      <div class="campo">
+        <label for="nome">Nome</label>
+        <input id="nome" formControlName="nome" />
+      </div>
+      <div class="campo">
+        <label for="cognome">Cognome</label>
+        <input id="cognome" formControlName="cognome" />
+      </div>
+    </div>
+
+    <div class="riga-modulo">
+      <div class="campo">
+        <label for="codice-fiscale">Codice fiscale</label>
+        <input id="codice-fiscale" class="maiuscolo" maxlength="16" formControlName="codiceFiscale" />
+        <span *ngIf="invalido('codiceFiscale')" class="errore">Codice fiscale non valido</span>
+      </div>
+      <div class="campo">
+        <label for="data-nascita">Data di nascita</label>
+        <input id="data-nascita" type="date" formControlName="dataNascita" />
+      </div>
+    </div>
+
+    <div class="riga-modulo">
+      <div class="campo">
+        <label for="email">Email</label>
+        <input id="email" type="email" formControlName="email" />
+        <span *ngIf="invalido('email')" class="errore">Email non valida</span>
+      </div>
+      <div class="campo">
+        <label for="telefono">Telefono</label>
+        <input id="telefono" formControlName="telefono" />
+      </div>
+    </div>
+
+    <div class="riga-modulo">
+      <div class="campo">
+        <label for="nome-utente">Username</label>
+        <input id="nome-utente" formControlName="username" autocomplete="username" />
+        <span *ngIf="invalido('username')" class="errore">Minimo 4 caratteri</span>
+      </div>
+      <div class="campo">
+        <label for="password">Password</label>
+        <input id="password" type="password" formControlName="password" autocomplete="new-password" />
+        <span class="suggerimento">Almeno 10 caratteri, con maiuscole, minuscole e numeri. Non usare nome o username.</span>
+        <span *ngIf="invalido('password')" class="errore">Password non sufficientemente sicura</span>
+      </div>
+    </div>
+
+    <label class="consenso">
+      <input type="checkbox" formControlName="consenso" />
+      Acconsento al trattamento dei dati personali e sanitari ai sensi del Reg. UE 2016/679 (GDPR)
+    </label>
+
+    <button class="pulsante pulsante-principale" [disabled]="form.invalid || invio()">Crea account</button>
+    <span class="testo-secondario accedi">Hai gia' un account? <a routerLink="/login">Accedi</a></span>
+  </form>
+</div>

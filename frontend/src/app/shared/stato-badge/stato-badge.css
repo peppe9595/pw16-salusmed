@@ -1,0 +1,24 @@
+.bollino {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.bollino-prenotato {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.bollino-confermato {
+  background: var(--info-soft);
+  color: #1d4ed8;
+}
+.bollino-completato {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.bollino-annullato {
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  text-decoration: line-through;
+}

@@ -1,0 +1,122 @@
+<div class="intestazione-pagina">
+  <div>
+    <h1>Dashboard economico-gestionale</h1>
+    <p class="sottotitolo">Andamento di ricavi, volumi e annullamenti del poliambulatorio</p>
+  </div>
+
+  <form class="periodo" (ngSubmit)="carica()">
+    <div class="campo">
+      <label for="dal">Dal</label>
+      <input id="dal" type="date" name="da" [(ngModel)]="da" />
+    </div>
+    <div class="campo">
+      <label for="al">Al</label>
+      <input id="al" type="date" name="a" [(ngModel)]="al" />
+    </div>
+    <button class="pulsante pulsante-principale">Aggiorna</button>
+  </form>
+</div>
+
+<div *ngIf="errore()" class="avviso avviso-errore">{{ errore() }}</div>
+
+<ng-container *ngIf="dati() as dash; else caricamento">
+  <section class="statistiche">
+    <div class="riquadro statistica">
+      <span>Ricavi (visite erogate)</span>
+      <strong>{{ dash.statistiche.ricavi | currency: 'EUR' : 'symbol' : '1.0-0' }}</strong>
+    </div>
+    <div class="riquadro statistica">
+      <span>Visite completate</span>
+      <strong>{{ dash.statistiche.visiteCompletate | number }}</strong>
+    </div>
+    <div class="riquadro statistica">
+      <span>Ricavo medio / visita</span>
+      <strong>{{ dash.statistiche.ricavoMedio | currency: 'EUR' }}</strong>
+    </div>
+    <div class="riquadro statistica">
+      <span>Tasso di annullamento</span>
+      <strong>{{ dash.statistiche.tassoAnnullamento | number: '1.1-1' }}%</strong>
+    </div>
+    <div class="riquadro statistica">
+      <span>Ricavi previsti (prenotato)</span>
+      <strong>{{ dash.statistiche.ricaviPrevisti | currency: 'EUR' : 'symbol' : '1.0-0' }}</strong>
+    </div>
+    <div class="riquadro statistica">
+      <span>Pazienti serviti</span>
+      <strong>{{ dash.statistiche.pazientiServiti | number }}</strong>
+    </div>
+  </section>
+
+  <section class="riquadro mensili">
+    <h2>Ricavi mensili</h2>
+    <div class="colonne">
+      <div *ngFor="let voce of dash.ricaviMensili" class="colonna">
+        <span class="valore">{{ voce.valore | currency: 'EUR' : 'symbol' : '1.0-0' }}</span>
+        <div class="barra-colonna" [style.height.%]="perc(voce, maxMensile())"></div>
+        <span class="etichetta">{{ voce.etichetta }}</span>
+        <span class="conteggio">{{ voce.conteggio }} visite</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="griglia griglia-2">
+    <section class="riquadro">
+      <h2>Ricavi per specialita'</h2>
+      <div *ngFor="let voce of dash.ricaviPerSpecialita" class="riga">
+        <span class="riga-etichetta">{{ voce.etichetta }}</span>
+        <div class="contenitore-barra"><div class="barra-orizzontale" [style.width.%]="perc(voce, max(dash.ricaviPerSpecialita))"></div></div>
+        <span class="riga-valore">{{ voce.valore | currency: 'EUR' : 'symbol' : '1.0-0' }}</span>
+      </div>
+    </section>
+
+    <section class="riquadro">
+      <h2>Produzione per medico</h2>
+      <div *ngFor="let voce of dash.saturazioneMedici" class="riga">
+        <span class="riga-etichetta">{{ voce.etichetta }}</span>
+        <div class="contenitore-barra"><div class="barra-orizzontale alternativa" [style.width.%]="perc(voce, max(dash.saturazioneMedici))"></div></div>
+        <span class="riga-valore">{{ voce.valore | currency: 'EUR' : 'symbol' : '1.0-0' }}</span>
+      </div>
+    </section>
+
+    <section class="riquadro">
+      <h2>Prestazioni piu' richieste</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Prestazione</th>
+            <th class="numero">Volumi</th>
+            <th class="numero">Ricavi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let voce of dash.prestazioniPiuRichieste">
+            <td>{{ voce.etichetta }}</td>
+            <td class="numero">{{ voce.conteggio }}</td>
+            <td class="numero">{{ voce.valore | currency: 'EUR' : 'symbol' : '1.0-0' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="riquadro">
+      <h2>Appuntamenti per stato</h2>
+      <div class="barra-stati">
+        <ng-container *ngFor="let voce of dash.appuntamentiPerStato">
+          <div *ngIf="voce.conteggio > 0" [class]="'segmento segmento-' + voce.etichetta.toLowerCase()" [style.flex]="voce.conteggio" [title]="voce.etichetta + ': ' + voce.conteggio"></div>
+        </ng-container>
+      </div>
+
+      <ul class="legenda">
+        <li *ngFor="let voce of dash.appuntamentiPerStato">
+          <i [class]="'segmento-' + voce.etichetta.toLowerCase()"></i>
+          {{ voce.etichetta }}
+          <strong>{{ voce.conteggio }}</strong>
+        </li>
+      </ul>
+
+      <p class="testo-secondario piccolo">Totale nel periodo: {{ dash.statistiche.appuntamentiTotali }}</p>
+    </section>
+  </div>
+</ng-container>
+
+<ng-template #caricamento><p class="testo-secondario">Caricamento...</p></ng-template>

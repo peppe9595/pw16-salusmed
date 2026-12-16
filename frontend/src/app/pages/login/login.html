@@ -1,0 +1,22 @@
+<div class="riquadro-accesso riquadro">
+  <h1>Accedi</h1>
+  <p class="sottotitolo">Area riservata pazienti, medici e amministrazione</p>
+
+  <div *ngIf="errore()" class="avviso avviso-errore">{{ errore() }}</div>
+
+  <form [formGroup]="form" (ngSubmit)="invia()">
+    <div class="campo">
+      <label for="nome-utente">Username</label>
+      <input id="nome-utente" formControlName="username" autocomplete="username" />
+    </div>
+
+    <div class="campo">
+      <label for="password">Password</label>
+      <input id="password" type="password" formControlName="password" autocomplete="current-password" />
+    </div>
+
+    <button class="pulsante pulsante-principale" [disabled]="form.invalid || invio()">{{ invio() ? 'Accesso in corso...' : 'Accedi' }}</button>
+  </form>
+
+  <p class="testo-secondario">Nuovo paziente? <a routerLink="/registrazione">Registrati</a></p>
+</div>

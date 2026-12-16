@@ -1,0 +1,105 @@
+.passi {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  flex-wrap: wrap;
+}
+
+.passi li {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.passi li.fatto {
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.elenco-scelte {
+  display: grid;
+  gap: 8px;
+}
+
+.scelta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.scelta span {
+  font-size: 0.82rem;
+}
+
+.scelta:hover {
+  border-color: var(--primary);
+}
+
+.scelta.selezionato {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.disabilitato {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.orari {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 8px;
+}
+
+.orario {
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.orario:hover {
+  border-color: var(--primary);
+}
+
+.orario.selezionato {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.riepilogo {
+  margin-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-color: var(--primary);
+}
+
+.riepilogo p {
+  margin: 0 0 12px;
+}
+
+.riepilogo .campo {
+  max-width: 520px;
+}

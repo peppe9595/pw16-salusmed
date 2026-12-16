@@ -1,0 +1,1410 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "SalusMed API",
+        "description": "API RESTful del Poliambulatorio SalusMed: catalogo prestazioni, disponibilita' dei medici, prenotazione visite, gestione referti e dashboard economico-gestionale.\n\n**Autenticazione**: eseguire `POST /api/auth/login`, copiare il `token` e premere *Authorize*. Le credenziali non sono riportate in questa pagina.",
+        "contact": {
+            "name": "SalusMed - Project Work L-31"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8080",
+            "description": "Generated server url"
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "Catalogo",
+            "description": "Specialita', prestazioni a listino, medici, disponibilita' e pazienti"
+        },
+        {
+            "name": "Referti",
+            "description": "Emissione e consultazione dei referti medici"
+        },
+        {
+            "name": "Autenticazione",
+            "description": "Login JWT e registrazione pazienti"
+        },
+        {
+            "name": "Dashboard",
+            "description": "Indicatori economico-gestionali (solo ADMIN)"
+        },
+        {
+            "name": "Appuntamenti",
+            "description": "Prenotazione e ciclo di vita delle visite"
+        }
+    ],
+    "paths": {
+        "/api/prestazioni/{id}": {
+            "get": {
+                "tags": [
+                    "Catalogo"
+                ],
+                "summary": "Dettaglio prestazione",
+                "operationId": "prestazione",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "404": {
+                        "description": "Prestazione inesistente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrestazioneDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Catalogo"
+                ],
+                "summary": "Modifica una prestazione (ADMIN)",
+                "operationId": "aggiornaPrestazione",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PrestazioneRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrestazioneDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Catalogo"
+                ],
+                "summary": "Rimuove una prestazione dal listino (cancellazione logica, ADMIN)",
+                "operationId": "eliminaPrestazione",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Disattivata"
+                    }
+                }
+            }
+        },
+        "/api/referti": {
+            "get": {
+                "tags": [
+                    "Referti"
+                ],
+                "summary": "Referti visibili all'utente (propri per il paziente, emessi per il medico)",
+                "operationId": "elenco",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/RefertoDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Referti"
+                ],
+                "summary": "Completa la visita ed emette il referto (MEDICO)",
+                "description": "Se la visita e' CONFERMATA e gia' iniziata viene portata a COMPLETATO nella stessa transazione in cui si emette il referto",
+                "operationId": "emetti",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RefertoRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Referto emesso, visita COMPLETATA",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RefertoDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Visita non ancora iniziata, non confermata o referto gia' presente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RefertoDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/prestazioni": {
+            "get": {
+                "tags": [
+                    "Catalogo"
+                ],
+                "summary": "Listino prestazioni attive (pubblico)",
+                "operationId": "prestazioni",
+                "parameters": [
+                    {
+                        "name": "specialitaId",
+                        "in": "query",
+                        "description": "Filtra per specialita'",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PrestazioneDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Catalogo"
+                ],
+                "summary": "Crea una prestazione a listino (ADMIN)",
+                "operationId": "creaPrestazione",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PrestazioneRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Creata",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrestazioneDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/auth/registrazione": {
+            "post": {
+                "tags": [
+                    "Autenticazione"
+                ],
+                "summary": "Registrazione paziente",
+                "description": "Crea anagrafica paziente e account; restituisce gia' il token",
+                "operationId": "registrazione",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegistrazioneRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Paziente registrato",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoginResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Dati non validi",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoginResponse"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Username, email o codice fiscale gia' presenti",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoginResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/api/auth/login": {
+            "post": {
+                "tags": [
+                    "Autenticazione"
+                ],
+                "summary": "Login",
+                "description": "Verifica le credenziali e restituisce un JWT da usare come Bearer token",
+                "operationId": "login",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Autenticazione riuscita",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoginResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Credenziali non valide",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoginResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/api/appuntamenti": {
+            "get": {
+                "tags": [
+                    "Appuntamenti"
+                ],
+                "summary": "Elenco appuntamenti visibili all'utente",
+                "description": "PAZIENTE: i propri; MEDICO: la propria agenda; ADMIN: tutti",
+                "operationId": "elenco_1",
+                "parameters": [
+                    {
+                        "name": "stato",
+                        "in": "query",
+                        "description": "Filtro per stato",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "PRENOTATO",
+                                "CONFERMATO",
+                                "COMPLETATO",
+                                "ANNULLATO"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AppuntamentoDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Appuntamenti"
+                ],
+                "summary": "Prenota una visita",
+                "description": "Verifica orario di apertura, specialita' del medico e assenza di sovrapposizioni",
+                "operationId": "prenota",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PrenotazioneRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Prenotazione creata (stato PRENOTATO)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppuntamentoDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Slot occupato o regola di business violata",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppuntamentoDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/appuntamenti/{id}/stato": {
+            "patch": {
+                "tags": [
+                    "Appuntamenti"
+                ],
+                "summary": "Cambia lo stato (conferma, completa, annulla)",
+                "description": "Transizioni ammesse: PRENOTATO->CONFERMATO|ANNULLATO, CONFERMATO->COMPLETATO|ANNULLATO. Il paziente puo' solo annullare, con almeno 24h di preavviso.",
+                "operationId": "cambiaStato",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CambioStatoRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "409": {
+                        "description": "Transizione non ammessa",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppuntamentoDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/specialita": {
+            "get": {
+                "tags": [
+                    "Catalogo"
+                ],
+                "summary": "Elenco delle specialita' (pubblico)",
+                "operationId": "specialita",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SpecialitaDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/referti/{id}": {
+            "get": {
+                "tags": [
+                    "Referti"
+                ],
+                "summary": "Dettaglio referto",
+                "operationId": "dettaglio",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "403": {
+                        "description": "Referto di un altro paziente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RefertoDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/pazienti": {
+            "get": {
+                "tags": [
+                    "Catalogo"
+                ],
+                "summary": "Anagrafica pazienti (ADMIN, MEDICO)",
+                "operationId": "pazienti",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PazienteDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/medici": {
+            "get": {
+                "tags": [
+                    "Catalogo"
+                ],
+                "summary": "Elenco medici (pubblico)",
+                "operationId": "medici",
+                "parameters": [
+                    {
+                        "name": "specialitaId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/MedicoDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/medici/{id}": {
+            "get": {
+                "tags": [
+                    "Catalogo"
+                ],
+                "summary": "Dettaglio medico",
+                "operationId": "medico",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MedicoDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/medici/{id}/disponibilita": {
+            "get": {
+                "tags": [
+                    "Catalogo"
+                ],
+                "summary": "Slot liberi del medico in una data per una prestazione",
+                "description": "Considera orario di apertura, durata della prestazione e appuntamenti gia' presenti",
+                "operationId": "disponibilita",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    {
+                        "name": "data",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-12-01"
+                    },
+                    {
+                        "name": "prestazioneId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SlotDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/dashboard": {
+            "get": {
+                "tags": [
+                    "Dashboard"
+                ],
+                "summary": "KPI e serie per il cruscotto direzionale",
+                "description": "Default: dagli ultimi 6 mesi fino a un mese avanti",
+                "operationId": "dashboard",
+                "parameters": [
+                    {
+                        "name": "da",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-05-01"
+                    },
+                    {
+                        "name": "a",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-12-31"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DashboardDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/auth/me": {
+            "get": {
+                "tags": [
+                    "Autenticazione"
+                ],
+                "summary": "Profilo dell'utente autenticato",
+                "operationId": "me",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfiloUtente"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/appuntamenti/{id}": {
+            "get": {
+                "tags": [
+                    "Appuntamenti"
+                ],
+                "summary": "Dettaglio appuntamento",
+                "operationId": "dettaglio_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "403": {
+                        "description": "Appuntamento di un altro utente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppuntamentoDto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Inesistente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppuntamentoDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "PrestazioneRequest": {
+                "type": "object",
+                "description": "Creazione o modifica di una prestazione a listino",
+                "properties": {
+                    "nome": {
+                        "type": "string",
+                        "example": "Visita cardiologica con ECG",
+                        "maxLength": 120,
+                        "minLength": 0
+                    },
+                    "descrizione": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "minLength": 0
+                    },
+                    "durataMinuti": {
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 30,
+                        "maximum": 240,
+                        "minimum": 10
+                    },
+                    "prezzo": {
+                        "type": "number",
+                        "example": 120.0,
+                        "minimum": 0.0
+                    },
+                    "specialitaId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "attiva": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "durataMinuti",
+                    "prezzo",
+                    "specialitaId"
+                ]
+            },
+            "PrestazioneDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "nome": {
+                        "type": "string"
+                    },
+                    "descrizione": {
+                        "type": "string"
+                    },
+                    "durataMinuti": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "prezzo": {
+                        "type": "number"
+                    },
+                    "attiva": {
+                        "type": "boolean"
+                    },
+                    "specialitaId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "specialitaNome": {
+                        "type": "string"
+                    }
+                }
+            },
+            "RefertoRequest": {
+                "type": "object",
+                "description": "Emissione di un referto per una visita completata",
+                "properties": {
+                    "appuntamentoId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "diagnosi": {
+                        "type": "string",
+                        "example": "Ritmo sinusale, nessuna alterazione della ripolarizzazione.",
+                        "maxLength": 4000,
+                        "minLength": 0
+                    },
+                    "terapia": {
+                        "type": "string",
+                        "maxLength": 4000,
+                        "minLength": 0
+                    },
+                    "note": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "appuntamentoId"
+                ]
+            },
+            "RefertoDto": {
+                "type": "object",
+                "description": "Referto medico",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "codice": {
+                        "type": "string"
+                    },
+                    "dataEmissione": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "diagnosi": {
+                        "type": "string"
+                    },
+                    "terapia": {
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": "string"
+                    },
+                    "appuntamentoId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "dataVisita": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "pazienteNome": {
+                        "type": "string"
+                    },
+                    "pazienteCodiceFiscale": {
+                        "type": "string"
+                    },
+                    "medicoNome": {
+                        "type": "string"
+                    },
+                    "prestazioneNome": {
+                        "type": "string"
+                    },
+                    "specialitaNome": {
+                        "type": "string"
+                    }
+                }
+            },
+            "RegistrazioneRequest": {
+                "type": "object",
+                "description": "Dati per la registrazione self-service di un nuovo paziente",
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "minLength": 4,
+                        "pattern": "^[a-zA-Z0-9._-]+$"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "minLength": 1
+                    },
+                    "nome": {
+                        "type": "string",
+                        "maxLength": 60,
+                        "minLength": 0
+                    },
+                    "cognome": {
+                        "type": "string",
+                        "maxLength": 60,
+                        "minLength": 0
+                    },
+                    "codiceFiscale": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^[A-Za-z]{6}[0-9LMNPQRSTUVlmnpqrstuv]{2}[A-Za-z][0-9LMNPQRSTUVlmnpqrstuv]{2}[A-Za-z][0-9LMNPQRSTUVlmnpqrstuv]{3}[A-Za-z]$"
+                    },
+                    "email": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "telefono": {
+                        "type": "string",
+                        "maxLength": 20,
+                        "minLength": 0
+                    },
+                    "dataNascita": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                }
+            },
+            "LoginResponse": {
+                "type": "object",
+                "description": "Token JWT e profilo dell'utente autenticato",
+                "properties": {
+                    "token": {
+                        "type": "string"
+                    },
+                    "tipo": {
+                        "type": "string"
+                    },
+                    "scadeTraSecondi": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "utente": {
+                        "$ref": "#/components/schemas/ProfiloUtente"
+                    }
+                }
+            },
+            "ProfiloUtente": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "username": {
+                        "type": "string"
+                    },
+                    "ruolo": {
+                        "type": "string",
+                        "enum": [
+                            "PAZIENTE",
+                            "MEDICO",
+                            "ADMIN"
+                        ]
+                    },
+                    "nomeCompleto": {
+                        "type": "string"
+                    },
+                    "pazienteId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "medicoId": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "LoginRequest": {
+                "type": "object",
+                "description": "Credenziali di accesso",
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "example": "mario.bianchi",
+                        "minLength": 1
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "description": "Inviata solo nel corpo della richiesta, su HTTPS",
+                        "minLength": 1
+                    }
+                }
+            },
+            "PrenotazioneRequest": {
+                "type": "object",
+                "description": "Richiesta di prenotazione",
+                "properties": {
+                    "medicoId": {
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "prestazioneId": {
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "dataOraInizio": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-01T10:00:00"
+                    },
+                    "pazienteId": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Obbligatorio solo se la prenotazione e' fatta da ADMIN per conto di un paziente"
+                    },
+                    "note": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "dataOraInizio",
+                    "medicoId",
+                    "prestazioneId"
+                ]
+            },
+            "AppuntamentoDto": {
+                "type": "object",
+                "description": "Appuntamento con i dati di paziente, medico e prestazione gia' risolti",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "dataOraInizio": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "dataOraFine": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "stato": {
+                        "type": "string",
+                        "enum": [
+                            "PRENOTATO",
+                            "CONFERMATO",
+                            "COMPLETATO",
+                            "ANNULLATO"
+                        ]
+                    },
+                    "transizioniAmmesse": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "PRENOTATO",
+                                "CONFERMATO",
+                                "COMPLETATO",
+                                "ANNULLATO"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "importo": {
+                        "type": "number"
+                    },
+                    "note": {
+                        "type": "string"
+                    },
+                    "motivoAnnullamento": {
+                        "type": "string"
+                    },
+                    "pazienteId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "pazienteNome": {
+                        "type": "string"
+                    },
+                    "pazienteCodiceFiscale": {
+                        "type": "string"
+                    },
+                    "medicoId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "medicoNome": {
+                        "type": "string"
+                    },
+                    "prestazioneId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "prestazioneNome": {
+                        "type": "string"
+                    },
+                    "specialitaNome": {
+                        "type": "string"
+                    },
+                    "refertoId": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "CambioStatoRequest": {
+                "type": "object",
+                "description": "Cambio di stato dell'appuntamento",
+                "properties": {
+                    "stato": {
+                        "type": "string",
+                        "enum": [
+                            "PRENOTATO",
+                            "CONFERMATO",
+                            "COMPLETATO",
+                            "ANNULLATO"
+                        ],
+                        "example": "CONFERMATO"
+                    },
+                    "motivo": {
+                        "type": "string",
+                        "maxLength": 300,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "stato"
+                ]
+            },
+            "SpecialitaDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "nome": {
+                        "type": "string"
+                    },
+                    "descrizione": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PazienteDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "nome": {
+                        "type": "string"
+                    },
+                    "cognome": {
+                        "type": "string"
+                    },
+                    "codiceFiscale": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "telefono": {
+                        "type": "string"
+                    },
+                    "dataNascita": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "eta": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "MedicoDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "nome": {
+                        "type": "string"
+                    },
+                    "cognome": {
+                        "type": "string"
+                    },
+                    "nomeVisualizzato": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "numeroAlbo": {
+                        "type": "string"
+                    },
+                    "biografia": {
+                        "type": "string"
+                    },
+                    "specialitaId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "specialitaNome": {
+                        "type": "string"
+                    }
+                }
+            },
+            "SlotDto": {
+                "type": "object",
+                "description": "Fascia oraria libera nell'agenda di un medico",
+                "properties": {
+                    "inizio": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "fine": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "DashboardDto": {
+                "type": "object",
+                "description": "Indicatori economico-gestionali del poliambulatorio in un periodo",
+                "properties": {
+                    "da": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "a": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "kpi": {
+                        "$ref": "#/components/schemas/Kpi"
+                    },
+                    "ricaviMensili": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Voce"
+                        }
+                    },
+                    "ricaviPerSpecialita": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Voce"
+                        }
+                    },
+                    "prestazioniPiuRichieste": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Voce"
+                        }
+                    },
+                    "appuntamentiPerStato": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Voce"
+                        }
+                    },
+                    "saturazioneMedici": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Voce"
+                        }
+                    }
+                }
+            },
+            "Kpi": {
+                "type": "object",
+                "description": "Key Performance Indicators",
+                "properties": {
+                    "appuntamentiTotali": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "visiteCompletate": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "appuntamentiAnnullati": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "tassoAnnullamento": {
+                        "type": "number",
+                        "format": "double",
+                        "description": "Annullati / totali, in percentuale"
+                    },
+                    "ricavi": {
+                        "type": "number",
+                        "description": "Somma importi delle visite completate"
+                    },
+                    "ricavoMedio": {
+                        "type": "number",
+                        "description": "Ricavo medio per visita completata"
+                    },
+                    "ricaviPrevisti": {
+                        "type": "number",
+                        "description": "Valore delle prenotazioni future non ancora erogate"
+                    },
+                    "pazientiServiti": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "Voce": {
+                "type": "object",
+                "properties": {
+                    "etichetta": {
+                        "type": "string"
+                    },
+                    "valore": {
+                        "type": "number"
+                    },
+                    "conteggio": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    }
+}

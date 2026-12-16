@@ -1,0 +1,62 @@
+<div class="non-stampare azioni barra">
+  <a routerLink="/referti" class="pulsante pulsante-secondario pulsante-piccolo">&larr; Referti</a>
+  <button *ngIf="referto()" class="pulsante pulsante-principale pulsante-piccolo" (click)="stampa()">Stampa / PDF</button>
+</div>
+
+<div *ngIf="errore()" class="avviso avviso-errore">{{ errore() }}</div>
+
+<article *ngIf="referto() as ref" class="riquadro documento">
+  <header class="intestazione-documento">
+    <div>
+      <div class="marchio">Poliambulatorio <strong>SalusMed</strong></div>
+      <div class="testo-secondario piccolo">Via della Salute 12, 00100 Roma · Aut. sanitaria n. 123/2020</div>
+    </div>
+    <div class="destra">
+      <div class="piccolo testo-secondario">Referto n.</div>
+      <code>{{ ref.codice }}</code>
+    </div>
+  </header>
+
+  <dl class="dati-visita">
+    <div>
+      <dt>Paziente</dt>
+      <dd>{{ ref.pazienteNome }}</dd>
+    </div>
+    <div>
+      <dt>Codice fiscale</dt>
+      <dd>{{ ref.pazienteCodiceFiscale }}</dd>
+    </div>
+    <div>
+      <dt>Prestazione</dt>
+      <dd>{{ ref.prestazioneNome }} ({{ ref.specialitaNome }})</dd>
+    </div>
+    <div>
+      <dt>Data visita</dt>
+      <dd>{{ ref.dataVisita | date: 'd MMMM y, HH:mm' }}</dd>
+    </div>
+  </dl>
+
+  <section>
+    <h3>Esito / Diagnosi</h3>
+    <p>{{ ref.diagnosi }}</p>
+  </section>
+
+  <section *ngIf="ref.terapia">
+    <h3>Terapia e indicazioni</h3>
+    <p>{{ ref.terapia }}</p>
+  </section>
+
+  <section *ngIf="ref.note">
+    <h3>Note</h3>
+    <p>{{ ref.note }}</p>
+  </section>
+
+  <footer class="firma">
+    <div class="testo-secondario piccolo">Emesso il {{ ref.dataEmissione | date: 'd/MM/y HH:mm' }}</div>
+    <div>
+      <strong>{{ ref.medicoNome }}</strong>
+      <br />
+      <span class="testo-secondario piccolo">Firmato digitalmente</span>
+    </div>
+  </footer>
+</article>

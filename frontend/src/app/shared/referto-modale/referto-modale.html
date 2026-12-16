@@ -1,0 +1,41 @@
+<div class="sfondo-modale" (click)="chiudi()"></div>
+
+<div class="finestra-modale riquadro" role="dialog" aria-modal="true" aria-labelledby="titolo-modale">
+  <header class="intestazione-modale">
+    <div>
+      <h2 id="titolo-modale">Completa visita e referta</h2>
+      <p class="sottotitolo">{{ app().prestazioneNome }}· 
+        <strong>{{ app().pazienteNome }}</strong>
+        ({{ app().pazienteCodiceFiscale }})
+        <br/>
+        {{ app().dataOraInizio | date: 'EEEE d MMMM y, HH:mm' }}
+        <ng-container *ngIf="app().note">· Note: {{ app().note }}</ng-container>
+      </p>
+    </div>
+    <button type="button" class="chiudi" (click)="chiudi()" aria-label="Chiudi">&times;</button>
+  </header>
+
+  <div *ngIf="errore()" class="avviso avviso-errore">{{ errore() }}</div>
+
+  <form [formGroup]="form" (ngSubmit)="invia()">
+    <div class="campo">
+      <label for="diagnosi">Esito / Diagnosi *</label>
+      <textarea id="diagnosi" rows="5" formControlName="diagnosi"></textarea>
+    </div>
+
+    <div class="campo">
+      <label for="terapia">Terapia e indicazioni</label>
+      <textarea id="terapia" rows="3" formControlName="terapia"></textarea>
+    </div>
+
+    <div class="campo">
+      <label for="note">Note</label>
+      <textarea id="note" rows="2" formControlName="note"></textarea>
+    </div>
+
+    <div class="azioni azioni-modale">
+      <button type="button" class="pulsante pulsante-secondario" (click)="chiudi()" [disabled]="invio()">Annulla</button>
+      <button class="pulsante pulsante-principale" [disabled]="form.invalid || invio()">{{ invio() ? 'Salvataggio...' : 'Firma ed emetti referto' }}</button>
+    </div>
+  </form>
+</div>

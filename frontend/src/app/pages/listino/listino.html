@@ -1,0 +1,80 @@
+<div class="intestazione-pagina">
+  <div>
+    <h1>Listino prestazioni</h1>
+    <p class="sottotitolo">Tariffe e durate utilizzate per agenda e fatturazione</p>
+  </div>
+  <button class="pulsante pulsante-principale" (click)="nuova()">+ Nuova prestazione</button>
+</div>
+
+<div *ngIf="messaggio() as msg" class="avviso" [class.avviso-errore]="msg.errore" [class.avviso-successo]="!msg.errore">{{ msg.testo }}</div>
+
+<form *ngIf="inModifica() !== undefined" class="riquadro modulo-modifica" [formGroup]="form" (ngSubmit)="salva()">
+  <h2>{{ inModifica() ? 'Modifica prestazione' : 'Nuova prestazione' }}</h2>
+
+  <div class="riga-modulo">
+    <div class="campo">
+      <label for="nome">Nome</label>
+      <input id="nome" formControlName="nome" />
+    </div>
+    <div class="campo">
+      <label for="specialita">Specialita'</label>
+      <select id="specialita" formControlName="specialitaId">
+        <option *ngFor="let spec of specialita()" [value]="spec.id">{{ spec.nome }}</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="campo">
+    <label for="descrizione">Descrizione</label>
+    <input id="descrizione" formControlName="descrizione" />
+  </div>
+
+  <div class="riga-modulo">
+    <div class="campo">
+      <label for="durata">Durata (minuti)</label>
+      <input id="durata" type="number" min="10" max="240" step="5" formControlName="durataMinuti" />
+    </div>
+    <div class="campo">
+      <label for="prezzo">Prezzo (EUR)</label>
+      <input id="prezzo" type="number" min="0" step="0.5" formControlName="prezzo" />
+    </div>
+  </div>
+
+  <div class="azioni">
+    <button class="pulsante pulsante-principale" [disabled]="form.invalid">Salva</button>
+    <button type="button" class="pulsante pulsante-secondario" (click)="inModifica.set(undefined)">Annulla</button>
+  </div>
+</form>
+
+<div class="riquadro contenitore-tabella">
+  <table>
+    <thead>
+      <tr>
+        <th>Prestazione</th>
+        <th>Specialita'</th>
+        <th class="numero">Durata</th>
+        <th class="numero">Prezzo</th>
+        <th></th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let prest of prestazioni()">
+        <td>
+          <strong>{{ prest.nome }}</strong>
+          <br />
+          <span class="testo-secondario piccolo">{{ prest.descrizione }}</span>
+        </td>
+        <td>{{ prest.specialitaNome }}</td>
+        <td class="numero">{{ prest.durataMinuti }} min</td>
+        <td class="numero">{{ prest.prezzo | currency: 'EUR' }}</td>
+        <td>
+          <div class="azioni">
+            <button class="pulsante pulsante-secondario pulsante-piccolo" (click)="modifica(prest)">Modifica</button>
+            <button class="pulsante pulsante-pericolo pulsante-piccolo" (click)="elimina(prest)">Rimuovi</button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

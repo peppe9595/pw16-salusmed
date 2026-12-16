@@ -1,0 +1,44 @@
+<header class="barra-superiore">
+  <div class="barra-superiore-interno">
+    <a routerLink="/" class="marchio">
+      <span class="simbolo-marchio" aria-hidden="true">+</span>
+      <span>Salus<strong>Med</strong></span>
+    </a>
+
+    <nav class="menu" [ngSwitch]="auth.ruolo()">
+      <ng-template [ngSwitchCase]="'PAZIENTE'">
+        <a routerLink="/prenota" routerLinkActive="attivo">Prenota</a>
+        <a routerLink="/appuntamenti" routerLinkActive="attivo">I miei appuntamenti</a>
+        <a routerLink="/referti" routerLinkActive="attivo">I miei referti</a>
+      </ng-template>
+      <ng-template [ngSwitchCase]="'MEDICO'">
+        <a routerLink="/agenda" routerLinkActive="attivo">Agenda</a>
+        <a routerLink="/referti" routerLinkActive="attivo">Referti emessi</a>
+      </ng-template>
+      <ng-template [ngSwitchCase]="'ADMIN'">
+        <a routerLink="/dashboard" routerLinkActive="attivo">Dashboard</a>
+        <a routerLink="/appuntamenti" routerLinkActive="attivo">Appuntamenti</a>
+        <a routerLink="/listino" routerLinkActive="attivo">Listino</a>
+        <a routerLink="/referti" routerLinkActive="attivo">Referti</a>
+      </ng-template>
+    </nav>
+
+    <div class="utente">
+      <ng-container *ngIf="auth.utente() as utente; else ospite">
+        <span class="nome-utente">
+          {{ utente.nomeCompleto }}
+          <small>{{ utente.ruolo }}</small>
+        </span>
+        <button class="pulsante pulsante-secondario pulsante-piccolo" (click)="auth.logout()">Esci</button>
+      </ng-container>
+
+      <ng-template #ospite>
+        <a routerLink="/login" class="pulsante pulsante-secondario pulsante-piccolo">Accedi</a>
+        <a routerLink="/registrazione" class="pulsante pulsante-principale pulsante-piccolo">Registrati</a>
+      </ng-template>
+    </div>
+  </div>
+</header>
+
+<main class="contenitore"><router-outlet /></main>
+

@@ -1,0 +1,88 @@
+<div class="intestazione-pagina">
+  <div>
+    <h1>{{ titolo() }}</h1>
+    <p class="sottotitolo">{{ filtrati().length }} appuntamenti nella vista selezionata</p>
+  </div>
+
+  <div class="gruppo-filtri">
+    <button class="pulsante-filtro" [class.attivo]="vista() === 'prossimi'" (click)="vista.set('prossimi')">Prossimi</button>
+    <button class="pulsante-filtro" [class.attivo]="vista() === 'passati'" (click)="vista.set('passati')">Passati</button>
+    <button class="pulsante-filtro" [class.attivo]="vista() === 'tutti'" (click)="vista.set('tutti')">Tutti</button>
+
+    <a *ngIf="ruolo() === 'PAZIENTE'" routerLink="/prenota" class="pulsante pulsante-principale pulsante-piccolo">+ Nuova prenotazione</a>
+  </div>
+</div>
+
+<div *ngIf="nuovo()" class="avviso avviso-successo">Prenotazione registrata correttamente. Riceverai conferma dalla segreteria.</div>
+
+<div *ngIf="messaggio() as msg" class="avviso" [class.avviso-errore]="msg.errore" [class.avviso-successo]="!msg.errore">
+  {{ msg.testo }}
+  <ng-container *ngIf="msg.refertoId">· <a [routerLink]="['/referti', msg.refertoId]">Apri referto</a></ng-container>
+</div>
+
+<div class="riquadro contenitore-tabella">
+  <table>
+    <thead>
+      <tr>
+        <th>Data e ora</th>
+        <th>Prestazione</th>
+        <th *ngIf="ruolo() !== 'PAZIENTE'">Paziente</th>
+        <th *ngIf="ruolo() !== 'MEDICO'">Medico</th>
+        <th>Stato</th>
+        <th class="numero">Importo</th>
+        <th>Azioni</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let app of filtrati()" [class.evidenza]="app.id === +(nuovo() ?? 0)">
+        <td>
+          <strong>{{ app.dataOraInizio | date: 'EEE d MMM y' }}</strong>
+          <br />
+          <span class="testo-secondario">{{ app.dataOraInizio | date: 'HH:mm' }}-{{ app.dataOraFine | date: 'HH:mm' }}</span>
+        </td>
+
+        <td>
+          {{ app.prestazioneNome }}
+          <br />
+          <span class="testo-secondario piccolo">{{ app.specialitaNome }}</span>
+          <ng-container *ngIf="app.note">
+            <br />
+            <span class="testo-secondario piccolo">Note: {{ app.note }}</span>
+          </ng-container>
+        </td>
+
+        <td *ngIf="ruolo() !== 'PAZIENTE'">
+          {{ app.pazienteNome }}
+          <br />
+          <span class="testo-secondario piccolo">{{ app.pazienteCodiceFiscale }}</span>
+        </td>
+
+        <td *ngIf="ruolo() !== 'MEDICO'">{{ app.medicoNome }}</td>
+
+        <td><app-stato-badge [stato]="app.stato" /></td>
+
+        <td class="numero">{{ app.importo | currency: 'EUR' }}</td>
+
+        <td>
+          <div class="azioni">
+            <button *ngIf="puo(app, 'CONFERMATO') && ruolo() !== 'PAZIENTE'" class="pulsante pulsante-secondario pulsante-piccolo" (click)="cambia(app, 'CONFERMATO')">Conferma</button>
+
+            <ng-container *ngIf="puo(app, 'COMPLETATO') && ruolo() === 'MEDICO'">
+              <button *ngIf="iniziato(app); else nonIniziato" class="pulsante pulsante-principale pulsante-piccolo" (click)="daRefertare.set(app)">Completa</button>
+
+              <ng-template #nonIniziato><button class="pulsante pulsante-secondario pulsante-piccolo" disabled title="Disponibile dall'orario di inizio della visita">Completa</button></ng-template>
+            </ng-container>
+
+            <a *ngIf="app.refertoId" class="pulsante pulsante-secondario pulsante-piccolo" [routerLink]="['/referti', app.refertoId]">Referto</a>
+
+            <button *ngIf="puo(app, 'ANNULLATO') && !iniziato(app)" class="pulsante pulsante-pericolo pulsante-piccolo" (click)="annulla(app)">Annulla</button>
+          </div>
+        </td>
+      </tr>
+      <tr *ngIf="filtrati().length === 0"><td colspan="7" class="vuoto">Nessun appuntamento</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<app-referto-modale *ngIf="daRefertare() as app" [app]="app" (chiusa)="daRefertare.set(null)" (emesso)="refertoEmesso($event)" />

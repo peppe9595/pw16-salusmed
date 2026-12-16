@@ -1,0 +1,39 @@
+<div class="intestazione-pagina">
+  <div>
+    <h1>{{ auth.ruolo() === 'PAZIENTE' ? 'I miei referti' : 'Referti' }}</h1>
+    <p class="sottotitolo">{{ filtrati().length }} referti</p>
+  </div>
+
+  <div class="campo ricerca"><input placeholder="Cerca per paziente, codice o prestazione..." [ngModel]="cerca()" (ngModelChange)="cerca.set($event)" /></div>
+</div>
+
+<div class="riquadro contenitore-tabella">
+  <table>
+    <thead>
+      <tr>
+        <th>Codice</th>
+        <th>Data visita</th>
+        <th>Prestazione</th>
+        <th *ngIf="auth.ruolo() !== 'PAZIENTE'">Paziente</th>
+        <th *ngIf="auth.ruolo() !== 'MEDICO'">Medico</th>
+        <th></th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let referto of pagina()">
+        <td><code>{{ referto.codice }}</code></td>
+        <td>{{ referto.dataVisita | date: 'd MMM y, HH:mm' }}</td>
+        <td>{{ referto.prestazioneNome }}</td>
+        <td *ngIf="auth.ruolo() !== 'PAZIENTE'">{{ referto.pazienteNome }}</td>
+        <td *ngIf="auth.ruolo() !== 'MEDICO'">{{ referto.medicoNome }}</td>
+        <td><a class="pulsante pulsante-secondario pulsante-piccolo" [routerLink]="['/referti', referto.id]">Apri</a></td>
+      </tr>
+      <tr *ngIf="pagina().length === 0"><td colspan="6" class="vuoto">Nessun referto disponibile</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div *ngIf="filtrati().length > limite()" class="altri">
+  <button class="pulsante pulsante-secondario" (click)="limite.set(limite() + 50)">Mostra altri</button>
+</div>

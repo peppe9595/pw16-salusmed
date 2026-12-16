@@ -1,0 +1,89 @@
+<div class="intestazione-pagina">
+  <div>
+    <h1>Prenota una visita</h1>
+    <p class="sottotitolo">Segui i passaggi per scegliere prestazione, medico e orario</p>
+  </div>
+</div>
+
+<ol class="passi">
+  <li [class.fatto]="specialita()">1. Specialita'</li>
+  <li [class.fatto]="prestazione()">2. Prestazione</li>
+  <li [class.fatto]="medico() && data()">3. Medico e data</li>
+  <li [class.fatto]="slot()">4. Orario</li>
+</ol>
+
+<div *ngIf="errore()" class="avviso avviso-errore">{{ errore() }}</div>
+
+<div class="griglia griglia-2">
+  <section class="riquadro">
+    <h2>1. Specialita'</h2>
+    <div class="elenco-scelte">
+      <button *ngFor="let spec of elencoSpecialita()" class="scelta" [class.selezionato]="specialita()?.id === spec.id" (click)="scegliSpecialita(spec)">
+        <strong>{{ spec.nome }}</strong>
+        <span class="testo-secondario">{{ spec.descrizione }}</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="riquadro" [class.disabilitato]="!specialita()">
+    <h2>2. Prestazione</h2>
+    <button *ngFor="let prest of prestazioni()" class="scelta" [class.selezionato]="prestazione()?.id === prest.id" (click)="scegliPrestazione(prest)">
+      <strong>{{ prest.nome }}</strong>
+      <span class="testo-secondario">{{ prest.durataMinuti }} min · {{ prest.prezzo | currency: 'EUR' }}</span>
+    </button>
+    <p *ngIf="prestazioni().length === 0" class="testo-secondario">Seleziona prima una specialita'</p>
+  </section>
+
+  <section class="riquadro" [class.disabilitato]="!prestazione()">
+    <h2>3. Medico e data</h2>
+
+    <div class="campo">
+      <label for="medico">Medico</label>
+      <select id="medico" [ngModel]="medico()?.id" (ngModelChange)="scegliMedico($event)" [disabled]="!prestazione()">
+        <option [ngValue]="undefined" disabled>Seleziona...</option>
+        <option *ngFor="let med of medici()" [ngValue]="med.id">{{ med.nomeVisualizzato }}</option>
+      </select>
+      <span *ngIf="medico() as med" class="suggerimento">{{ med.biografia }}</span>
+    </div>
+
+    <div class="campo">
+      <label for="data">Data</label>
+      <input id="data" type="date" [min]="oggi" [ngModel]="data()" (ngModelChange)="scegliData($event)" [disabled]="!medico()" />
+      <span class="suggerimento">Ambulatorio aperto dal lunedi' al venerdi', 9:00-18:00</span>
+    </div>
+  </section>
+
+  <section class="riquadro" [class.disabilitato]="!data()">
+    <h2>4. Orario</h2>
+    <p *ngIf="caricamentoSlot()" class="testo-secondario">Ricerca disponibilita'...</p>
+
+    <div *ngIf="!caricamentoSlot() && data()" class="orari">
+      <button *ngFor="let orario of slots()" class="orario" [class.selezionato]="slot()?.inizio === orario.inizio" (click)="slot.set(orario)">{{ orario.inizio | date: 'HH:mm' }}</button>
+      <p *ngIf="slots().length === 0" class="testo-secondario">Nessun orario disponibile in questa data. Prova un altro giorno.</p>
+    </div>
+
+    <p *ngIf="!caricamentoSlot() && !data()" class="testo-secondario">Seleziona medico e data</p>
+  </section>
+</div>
+
+<section *ngIf="riepilogo() as riep" class="riquadro riepilogo">
+  <div>
+    <h2>Riepilogo</h2>
+    <p>
+      <strong>{{ riep.prestazione.nome }}</strong>
+      con
+      <strong>{{ riep.medico.nomeVisualizzato }}</strong>
+      <br />
+      {{ riep.slot.inizio | date: "EEEE d MMMM y 'alle' HH:mm" }}
+      · durata {{ riep.prestazione.durataMinuti }} min
+      · <strong>{{ riep.prestazione.prezzo | currency: 'EUR' }}</strong>
+    </p>
+
+    <div class="campo">
+      <label for="note">Note per il medico (facoltative)</label>
+      <textarea id="note" rows="2" maxlength="500" [(ngModel)]="note"></textarea>
+    </div>
+  </div>
+
+  <button class="pulsante pulsante-principale" (click)="conferma()" [disabled]="invio()">{{ invio() ? 'Prenotazione...' : 'Conferma prenotazione' }}</button>
+</section>

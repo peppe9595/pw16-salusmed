@@ -1,0 +1,43 @@
+<section class="presentazione">
+  <div>
+    <h1>Prenota la tua visita specialistica online</h1>
+    <p class="sottotitolo">
+      Scegli la prestazione, il medico e l'orario disponibile.
+      Ricevi il referto direttamente nella tua area personale.
+    </p>
+
+    <div class="azioni">
+      <a *ngIf="auth.autenticato(); else nonAutenticato" [routerLink]="auth.homePerRuolo()" class="pulsante pulsante-principale">Vai alla tua area</a>
+
+      <ng-template #nonAutenticato>
+        <a routerLink="/registrazione" class="pulsante pulsante-principale">Crea un account</a>
+        <a routerLink="/login" class="pulsante pulsante-secondario">Accedi</a>
+      </ng-template>
+    </div>
+  </div>
+
+  <ul class="dati-presentazione">
+    <li><strong>{{ specialita().length }}</strong> specialita'</li>
+    <li><strong>{{ medici().length }}</strong> medici</li>
+    <li><strong>Lun-Ven</strong> 9:00-18:00</li>
+  </ul>
+</section>
+
+<h2>Listino prestazioni</h2>
+
+<div class="gruppo-filtri filtri">
+  <button class="pulsante-filtro" [class.attivo]="filtro() === null" (click)="filtro.set(null)">Tutte</button>
+  <button *ngFor="let spec of specialita()" class="pulsante-filtro" [class.attivo]="filtro() === spec.id" (click)="filtro.set(spec.id)">{{ spec.nome }}</button>
+</div>
+
+<div class="griglia griglia-3">
+  <article *ngFor="let prest of prestazioniFiltrate()" class="riquadro prestazione">
+    <span class="specialita">{{ prest.specialitaNome }}</span>
+    <h3>{{ prest.nome }}</h3>
+    <p class="testo-secondario">{{ prest.descrizione }}</p>
+    <div class="footer-prestazione">
+      <span>{{ prest.durataMinuti }} min</span>
+      <strong>{{ prest.prezzo | currency: 'EUR' }}</strong>
+    </div>
+  </article>
+</div>

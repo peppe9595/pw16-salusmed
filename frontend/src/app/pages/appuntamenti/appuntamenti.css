@@ -1,0 +1,7 @@
+.piccolo {
+  font-size: 0.8rem;
+}
+
+tr.evidenza td {
+  background: var(--primary-soft);
+}

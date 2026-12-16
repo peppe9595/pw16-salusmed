@@ -1,0 +1,165 @@
+.periodo {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.periodo .campo {
+  margin: 0;
+}
+
+.statistiche {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.statistica {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.statistica span {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.statistica strong {
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.colonne {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 240px;
+  padding-top: 10px;
+}
+
+.colonna {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  min-width: 0;
+}
+
+.barra-colonna {
+  width: 70%;
+  max-width: 64px;
+  background: var(--primary);
+  border-radius: 6px 6px 0 0;
+  min-height: 2px;
+}
+
+.valore {
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.etichetta {
+  font-size: 0.8rem;
+  margin-top: 6px;
+  text-transform: capitalize;
+}
+
+.conteggio {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.riga {
+  display: grid;
+  grid-template-columns: 150px 1fr 90px;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 0.88rem;
+}
+
+.riga-etichetta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.riga-valore {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.contenitore-barra {
+  background: var(--surface-alt);
+  border-radius: 6px;
+  height: 14px;
+}
+
+.barra-orizzontale {
+  background: var(--primary);
+  height: 100%;
+  border-radius: 6px;
+}
+
+.barra-orizzontale.alternativa {
+  background: var(--accent);
+}
+
+.barra-stati {
+  display: flex;
+  height: 28px;
+  border-radius: 8px;
+  overflow: hidden;
+  gap: 2px;
+  margin: 8px 0 14px;
+}
+
+.segmento-completato {
+  background: #16a34a;
+}
+
+.segmento-confermato {
+  background: #2563eb;
+}
+
+.segmento-prenotato {
+  background: #d97706;
+}
+
+.segmento-annullato {
+  background: #94a3b8;
+}
+
+.legenda {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.legenda i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+
+.piccolo {
+  font-size: 0.8rem;
+}
+
+.mensili {
+  margin-bottom: 16px;
+}
